@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة مدرسة تحفيظ القرآن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-900:#0F2A22;
+    --green-800:#1B4332;
+    --green-700:#2D6A4F;
+    --green-600:#3C8064;
+    --green-100:#E9F3EC;
+    --gold-600:#C9A227;
+    --gold-500:#D6B44A;
+    --gold-300:#E9D48F;
+    --cream:#FBF8F1;
+    --sand:#F1E9D8;
+    --ink:#22281F;
+    --ink-muted:#6B7060;
+    --border:#E4DAB9;
+    --danger:#B3261E;
+    --danger-bg:#FBEAE8;
+    --success:#2D6A4F;
+    --white:#FFFFFF;
+    --radius:14px;
+    --font-display:'Amiri', serif;
+    --font-body:'Tajawal', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font-body);
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:var(--font-body);cursor:pointer;}
+  input,select,textarea{font-family:var(--font-body);}
+  ::selection{background:var(--gold-300);}
+  a{color:var(--green-700);}
+
+  /* ---------- Utility ---------- */
+  .hidden{display:none !important;}
+  .btn{
+    border:none;border-radius:10px;padding:11px 20px;font-size:15px;font-weight:700;
+    transition:transform .12s ease, box-shadow .12s ease, background .15s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--green-800);color:var(--white);}
+  .btn-primary:hover{background:var(--green-700);}
+  .btn-gold{background:var(--gold-600);color:var(--green-900);}
+  .btn-gold:hover{background:var(--gold-500);}
+  .btn-outline{background:transparent;color:var(--green-800);border:1.5px solid var(--green-800);}
+  .btn-outline:hover{background:var(--green-100);}
+  .btn-danger{background:var(--danger-bg);color:var(--danger);}
+  .btn-danger:hover{background:#f6d9d6;}
+  .btn-sm{padding:6px 12px;font-size:13px;border-radius:8px;}
+  .field{margin-bottom:14px;display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13px;font-weight:700;color:var(--green-800);}
+  .field input,.field select,.field textarea{
+    padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;
+    background:var(--white);color:var(--ink);outline:none;transition:border .12s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green-700);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
+  .card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px;}
+  .muted{color:var(--ink-muted);font-size:13px;}
+  .tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+  .tag-pending{background:#FFF3D6;color:#8A6300;}
+  .tag-done{background:var(--green-100);color:var(--green-800);}
+  .tag-none{background:var(--sand);color:var(--ink-muted);}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--border);}
+  th{color:var(--green-800);font-size:12.5px;font-weight:700;background:var(--green-100);}
+  tr:hover td{background:#FCFAF2;}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--green-800);color:var(--white);padding:12px 22px;border-radius:10px;
+    font-size:14px;font-weight:700;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.2);
+    opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+  .toast.err{background:var(--danger);}
+
+  /* ---------- Login ---------- */
+  #login-screen{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;position:relative;overflow:hidden;
+  }
+  .login-hero{
+    width:100%;max-width:420px;background:var(--green-800);border-radius:20px 20px 0 0;
+    padding:34px 28px 26px;text-align:center;position:relative;overflow:hidden;color:var(--white);
+  }
+  .login-hero svg.pattern{position:absolute;inset:0;width:100%;height:100%;opacity:.14;}
+  .school-logo{
+    width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--green-700);
+    border:3px solid var(--gold-500);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-size:30px;color:var(--gold-300);position:relative;z-index:1;
+  }
+  .school-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+  .login-hero h1{
+    font-family:var(--font-display);font-size:26px;margin:0 0 4px;position:relative;z-index:1;
+  }
+  .login-hero p.sub{margin:0;color:var(--gold-300);font-size:13px;position:relative;z-index:1;}
+  .login-card{
+    width:100%;max-width:420px;background:var(--white);border-radius:0 0 20px 20px;
+    padding:30px 28px;box-shadow:0 20px 50px rgba(15,42,34,.14);
+  }
+  .login-contacts{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin-top:16px;position:relative;z-index:1;
+  }
+  .login-contacts a, .login-contacts span{
+    color:var(--gold-300);text-decoration:none;font-size:12.5px;display:flex;align-items:center;gap:5px;
+  }
+  .login-contacts a:hover{color:var(--white);}
+  .login-footer-note{text-align:center;margin-top:14px;font-size:12px;color:var(--ink-muted);}
+  .role-badge-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px;}
+  .role-chip{
+    background:var(--green-100);color:var(--green-800);font-size:11.5px;font-weight:700;
+    padding:5px 11px;border-radius:20px;
+  }
+  .error-msg{
+    background:var(--danger-bg);color:var(--danger);padding:9px 12px;border-radius:8px;font-size:13px;
+    margin-bottom:14px;font-weight:700;text-align:center;
+  }
+
+  /* ---------- App shell ---------- */
+  #app-shell{display:none;min-height:100vh;}
+  #app-shell.active{display:flex;}
+  .topbar{
+    position:fixed;top:0;right:0;left:0;height:64px;background:var(--white);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:50;
+  }
+  .topbar-brand{display:flex;align-items:center;gap:10px;}
+  .topbar-brand .logo-sm{
+    width:38px;height:38px;border-radius:50%;background:var(--green-800);color:var(--gold-300);
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:16px;overflow:hidden;
+  }
+  .topbar-brand .logo-sm img{width:100%;height:100%;object-fit:cover;}
+  .topbar-brand .school-name{font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--green-800);}
+  .topbar-user{display:flex;align-items:center;gap:12px;}
+  .topbar-user .who{font-size:13px;text-align:left;}
+  .topbar-user .who b{display:block;color:var(--green-800);font-size:13.5px;}
+  .topbar-user .who span{color:var(--ink-muted);font-size:11.5px;}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;background:var(--gold-500);color:var(--green-900);
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+  }
+  .sidebar{
+    position:fixed;top:64px;right:0;bottom:0;width:220px;background:var(--green-900);
+    padding:18px 12px;overflow-y:auto;z-index:40;
+  }
+  .sidebar button{
+    width:100%;text-align:right;background:transparent;border:none;color:#CFE0D6;
+    padding:11px 14px;border-radius:9px;font-size:14px;margin-bottom:4px;display:flex;
+    align-items:center;justify-content:space-between;font-weight:500;
+  }
+  .sidebar button:hover{background:rgba(255,255,255,.06);color:var(--white);}
+  .sidebar button.active{background:var(--gold-600);color:var(--green-900);font-weight:700;}
+  main{margin-right:220px;margin-top:64px;padding:26px 30px;flex:1;width:calc(100% - 220px);min-height:calc(100vh - 64px);}
+  @media(max-width:900px){
+    .sidebar{width:180px;}
+    main{margin-right:180px;width:calc(100% - 180px);}
+  }
+  @media(max-width:680px){
+    .sidebar{position:fixed;top:64px;right:0;left:0;width:100%;height:auto;display:flex;overflow-x:auto;padding:8px;gap:4px;}
+    .sidebar button{width:auto;white-space:nowrap;margin-bottom:0;}
+    main{margin-right:0;width:100%;margin-top:120px;padding:16px;}
+  }
+  .page-title{font-family:var(--font-display);font-size:24px;color:var(--green-800);margin:0 0 4px;}
+  .page-sub{color:var(--ink-muted);font-size:13.5px;margin:0 0 22px;}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .empty-state{
+    text-align:center;padding:50px 20px;color:var(--ink-muted);
+  }
+  .empty-state .icon{font-size:34px;margin-bottom:8px;}
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:22px;}
+  .stat-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+  .stat-card .num{font-family:var(--font-display);font-size:26px;color:var(--green-800);font-weight:700;}
+  .stat-card .lbl{font-size:12.5px;color:var(--ink-muted);}
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(15,42,34,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-box{background:var(--white);border-radius:16px;padding:26px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;}
+  .modal-box h3{font-family:var(--font-display);color:var(--green-800);margin-top:0;}
+  .badge-role{padding:2px 9px;border-radius:8px;font-size:11px;font-weight:700;}
+  .badge-admin{background:#F4E3D3;color:#8A4B00;}
+  .badge-teacher{background:var(--green-100);color:var(--green-800);}
+  .badge-exam{background:#E4E9FA;color:#3949AB;}
+  .badge-parent{background:#FBEAE8;color:#A83A32;}
+
+  /* chat */
+  .chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 160px);background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .chat-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--cream);}
+  .msg{max-width:70%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;position:relative;}
+  .msg.mine{align-self:flex-start;background:var(--green-800);color:var(--white);border-bottom-left-radius:2px;}
+  .msg.theirs{align-self:flex-end;background:var(--white);border:1px solid var(--border);border-bottom-right-radius:2px;}
+  .msg .meta{font-size:11px;opacity:.75;margin-bottom:3px;display:flex;gap:6px;align-items:center;}
+  .chat-input-row{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border);background:var(--white);}
+  .chat-input-row input{flex:1;padding:11px 14px;border-radius:24px;border:1.5px solid var(--border);font-size:14px;}
+  .chat-input-row button{border-radius:24px;padding:10px 22px;}
+  @media(max-width:680px){.msg{max-width:88%;}}
+  .chat-layout{display:flex;gap:16px;height:calc(100vh - 160px);}
+  .chat-contacts{width:230px;flex-shrink:0;overflow-y:auto;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:10px;}
+  .chat-contact{
+    width:100%;text-align:right;background:transparent;border:none;padding:10px 12px;border-radius:9px;
+    margin-bottom:3px;font-size:13.5px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  }
+  .chat-contact .cname{font-weight:700;color:var(--ink);}
+  .chat-contact .crole{font-size:11px;color:var(--ink-muted);}
+  .chat-contact:hover{background:var(--green-100);}
+  .chat-contact.active{background:var(--green-800);}
+  .chat-contact.active .cname{color:var(--white);}
+  .chat-contact.active .crole{color:var(--gold-300);}
+  .chat-divider{font-size:11px;color:var(--ink-muted);padding:8px 10px 4px;font-weight:700;}
+  @media(max-width:768px){.chat-layout{flex-direction:column;height:auto;}.chat-contacts{width:100%;display:flex;overflow-x:auto;gap:4px;padding:8px;}.chat-contact{width:auto;white-space:nowrap;flex-direction:row;}.chat-wrap{height:60vh;}}
+  .att-table th, .att-table td{text-align:center;}
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;}
+  .filter-bar select, .filter-bar input{
+    padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;font-size:13.5px;background:var(--white);color:var(--ink);
+  }
+  .filter-bar input{flex:1;min-width:160px;}
+  .absentee-pill{
+    display:inline-block;background:var(--danger-bg);color:var(--danger);font-size:12.5px;font-weight:700;
+    padding:6px 12px;border-radius:20px;margin:0 6px 6px 0;
+  }
+  .att-matrix-wrap{overflow-x:auto;}
+  table.att-matrix{border-collapse:collapse;font-size:12.5px;white-space:nowrap;}
+  table.att-matrix th, table.att-matrix td{padding:7px 9px;text-align:center;border-bottom:1px solid var(--border);}
+  table.att-matrix th{position:sticky;top:0;background:var(--green-100);color:var(--green-800);}
+  table.att-matrix td:first-child, table.att-matrix th:first-child{
+    position:sticky;right:0;background:var(--white);text-align:right;font-weight:700;z-index:2;box-shadow:-4px 0 4px -4px rgba(0,0,0,.08);
+  }
+  table.att-matrix th:first-child{background:var(--green-100);z-index:3;}
+  .att-cell-present{color:var(--success);font-weight:700;background:#EFF8F2;}
+  .att-cell-absent{color:var(--danger);font-weight:700;background:var(--danger-bg);}
+  .att-cell-none{color:var(--ink-muted);}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <svg viewBox="0 0 100 100" style="display:none"></svg>
+  <div class="login-hero">
+    <svg class="pattern" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="star8" width="34" height="34" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#D6B44A" stroke-width="1">
+            <path d="M17 2 L21 13 L32 17 L21 21 L17 32 L13 21 L2 17 L13 13 Z"/>
+          </g>
+        </pattern>
+      </defs>
+      <rect width="200" height="200" fill="url(#star8)"/>
+    </svg>
+    <div class="school-logo" id="login-logo-box">ق</div>
+    <h1 id="login-school-name">مدرسة تحفيظ القرآن الكريم</h1>
+    <p class="sub" id="login-school-tagline">نظام إدارة الطلاب والحفظ والاختبارات</p>
+    <div class="login-contacts" id="login-contacts"></div>
+  </div>
+  <div class="login-card">
+    <div id="login-error" class="error-msg hidden"></div>
+    <div class="field">
+      <label>اسم المستخدم</label>
+      <input type="text" id="login-username" placeholder="أدخل اسم المستخدم" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>كلمة المرور</label>
+      <input type="password" id="login-password" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:13px;font-size:15px;" onclick="handleLogin()">تسجيل الدخول</button>
+    <div class="role-badge-row">
+      <span class="role-chip">إدارة</span><span class="role-chip">محفّظ</span>
+      <span class="role-chip">لجنة اختبارات</span><span class="role-chip">ولي أمر</span>
+    </div>
+    <p class="login-footer-note">لكل مستخدم اسم دخول وكلمة سر خاصة به. للحصول على حساب تواصل مع إدارة المدرسة.</p>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app-shell">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="logo-sm" id="top-logo-box">ق</div>
+      <div class="school-name" id="top-school-name">مدرسة تحفيظ القرآن الكريم</div>
+    </div>
+    <div class="topbar-user">
+      <div class="who"><b id="top-user-name"></b><span id="top-user-role"></span></div>
+      <div class="avatar" id="top-avatar">?</div>
+      <button class="btn btn-outline btn-sm" onclick="handleLogout()">تسجيل الخروج</button>
+    </div>
+  </div>
+  <div class="sidebar" id="sidebar"></div>
+  <main id="main-content"></main>
+</div>
+
+<script>
+/* =========================================================
+   API CLIENT — talks to the real backend (Express + JSON DB)
+========================================================= */
+const API_BASE = '/api';
+const TOKEN_KEY = 'schoolapp_token';
+const USER_KEY = 'schoolapp_user';
+
+let DATA = {
+  school: { name:'مدرسة تحفيظ القرآن الكريم', tagline:'نظام إدارة الطلاب والحفظ والاختبارات', logo:'', phone:'', whatsapp:'', facebook:'', instagram:'', whatsappGroup:'' },
+  users: [],
+  students: [],
+  messages: []
+};
+let currentUser = null;
+let currentRoute = null;
+let chatPollTimer = null;
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showToast(msg, isErr){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.className='toast', 2400);
+}
+
+function getToken(){ return localStorage.getItem(TOKEN_KEY); }
+
+// Central fetch wrapper: attaches the auth token, parses JSON, surfaces server errors as toasts
+async function api(path, options){
+  options = options || {};
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+  const token = getToken();
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+  let res;
+  try{
+    res = await fetch(API_BASE + path, Object.assign({}, options, { headers }));
+  }catch(e){
+    showToast('تعذر الاتصال بالخادم — تأكد أن الخادم يعمل', true);
+    throw e;
+  }
+  let data = null;
+  try{ data = await res.json(); }catch(e){ /* no body */ }
+  if(!res.ok){
+    const message = (data && data.error) || 'حدث خطأ غير متوقع';
+    if(res.status === 401){
+      // session expired / invalid — force back to login
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      currentUser = null;
+      showLoginScreen();
+    }
+    showToast(message, true);
+    throw new Error(message);
+  }
+  return data;
+}
+
+async function fetchSchoolInfo(){
+  try{
+    DATA.school = Object.assign(DATA.school, await api('/school'));
+  }catch(e){ /* toast already shown */ }
+  return DATA.school;
+}
+
+/* =========================================================
+   BRANDING RENDER (login + topbar)
+========================================================= */
+function renderBranding(){
+  const s = DATA.school;
+  document.getElementById('login-school-name').textContent = s.name || 'مدرسة تحفيظ القرآن الكريم';
+  document.getElementById('login-school-tagline').textContent = s.tagline || '';
+  document.getElementById('top-school-name').textContent = s.name || 'مدرسة تحفيظ القرآن الكريم';
+  const initials = (s.name||'ق').trim().charAt(0);
+  const loginLogoBox = document.getElementById('login-logo-box');
+  const topLogoBox = document.getElementById('top-logo-box');
+  if(s.logo){
+    loginLogoBox.innerHTML = `<img src="${s.logo}" alt="شعار">`;
+    topLogoBox.innerHTML = `<img src="${s.logo}" alt="شعار">`;
+  }else{
+    loginLogoBox.textContent = initials;
+    topLogoBox.textContent = initials;
+  }
+  const contacts = [];
+  if(s.phone) contacts.push(`<a href="tel:${esc(s.phone)}">📞 ${esc(s.phone)}</a>`);
+  if(s.whatsapp) contacts.push(`<a href="https://wa.me/${esc(s.whatsapp.replace(/[^0-9]/g,''))}" target="_blank">💬 واتساب</a>`);
+  if(s.whatsappGroup) contacts.push(`<a href="${esc(s.whatsappGroup)}" target="_blank">👥 مجموعة الطلاب</a>`);
+  if(s.facebook) contacts.push(`<a href="${esc(s.facebook)}" target="_blank">فيسبوك</a>`);
+  if(s.instagram) contacts.push(`<a href="${esc(s.instagram)}" target="_blank">إنستغرام</a>`);
+  document.getElementById('login-contacts').innerHTML = contacts.join('');
+}
+
+/* =========================================================
+   AUTH
+========================================================= */
+async function handleLogin(){
+  const u = document.getElementById('login-username').value.trim();
+  const p = document.getElementById('login-password').value;
+  const errBox = document.getElementById('login-error');
+  errBox.classList.add('hidden');
+  if(!u || !p){ errBox.textContent='الرجاء إدخال اسم المستخدم وكلمة المرور'; errBox.classList.remove('hidden'); return; }
+  let data;
+  try{
+    data = await api('/auth/login', { method:'POST', body: JSON.stringify({ username:u, password:p }) });
+  }catch(e){
+    errBox.textContent = e.message || 'اسم المستخدم أو كلمة المرور غير صحيحة';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  localStorage.setItem(TOKEN_KEY, data.token);
+  localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+  enterApp(data.user);
+}
+function enterApp(user){
+  currentUser = user;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('active');
+  document.getElementById('top-user-name').textContent = user.name;
+  document.getElementById('top-user-role').textContent = roleLabel(user.role);
+  updateTopbarAvatar();
+  buildSidebar();
+  navigate(defaultRouteFor(user.role));
+}
+function handleLogout(){
+  currentUser = null;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  clearInterval(chatPollTimer);
+  showLoginScreen();
+}
+function showLoginScreen(){
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-username').value='';
+  document.getElementById('login-password').value='';
+  document.getElementById('login-error').classList.add('hidden');
+}
+// Restore a session automatically if a valid token is already stored (page refresh / return visit)
+async function tryAutoLogin(){
+  const token = getToken();
+  if(!token) return false;
+  try{
+    const data = await api('/auth/me');
+    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    enterApp(data.user);
+    return true;
+  }catch(e){
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    return false;
+  }
+}
+function updateTopbarAvatar(){
+  const box = document.getElementById('top-avatar');
+  if(currentUser.avatar){ box.innerHTML = `<img src="${currentUser.avatar}" alt="صورة">`; }
+  else{ box.innerHTML = ''; box.textContent = (currentUser.name||'?').trim().charAt(0); }
+}
+function roleLabel(r){
+  return { admin:'إدارة المدرسة', teacher:'محفّظ', exam:'لجنة الاختبارات', parent:'ولي أمر' }[r] || r;
+}
+function defaultRouteFor(role){
+  return { admin:'admin-overview', teacher:'teacher-students', exam:'exam-pending', parent:'parent-view' }[role];
+}
+
+/* =========================================================
+   SIDEBAR / ROUTING
+========================================================= */
+const NAV = {
+  admin:[
+    ['admin-overview','نظرة عامة'],
+    ['admin-school','معلومات المدرسة'],
+    ['admin-users','المستخدمون'],
+    ['admin-students','الطلاب'],
+    ['admin-attendance','الحضور والغياب'],
+    ['admin-requests','طلبات المحفّظين'],
+    ['admin-suspended','الطلاب المفصولون'],
+    ['admin-chat','الدردشة العامة'],
+    ['messages','رسائل خاصة'],
+    ['profile','ملفي الشخصي'],
+  ],
+  teacher:[
+    ['teacher-students','طلابي'],
+    ['teacher-add','إضافة طالب'],
+    ['teacher-attendance','الحضور والغياب'],
+    ['teacher-transfer','تحويل لاختبار'],
+    ['teacher-chat','الدردشة العامة'],
+    ['messages','رسائل خاصة'],
+    ['profile','ملفي الشخصي'],
+  ],
+  exam:[
+    ['exam-pending','قائمة الانتظار'],
+    ['exam-history','سجل الاختبارات'],
+    ['exam-chat','الدردشة العامة'],
+    ['messages','رسائل خاصة'],
+    ['profile','ملفي الشخصي'],
+  ],
+  parent:[
+    ['parent-view','بيانات ابني/ابنتي'],
+    ['parent-chat','الدردشة العامة'],
+    ['messages','رسائل خاصة'],
+    ['profile','ملفي الشخصي'],
+  ]
+};
+function buildSidebar(){
+  const items = NAV[currentUser.role] || [];
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = items.map(([route,label]) => `<button data-route="${route}" onclick="navigate('${route}')">${label}</button>`).join('');
+}
+function navigate(route){
+  currentRoute = route;
+  document.querySelectorAll('.sidebar button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.route === route);
+  });
+  clearInterval(chatPollTimer);
+  const renderers = {
+    'admin-overview': renderAdminOverview,
+    'admin-school': renderAdminSchool,
+    'admin-users': renderAdminUsers,
+    'admin-students': renderAdminStudents,
+    'admin-attendance': renderAdminAttendance,
+    'admin-requests': renderAdminRequests,
+    'admin-suspended': renderAdminSuspended,
+    'admin-chat': renderChat,
+    'teacher-students': renderTeacherStudents,
+    'teacher-add': renderTeacherAdd,
+    'teacher-attendance': renderTeacherAttendance,
+    'teacher-transfer': renderTeacherTransfer,
+    'teacher-chat': renderChat,
+    'exam-pending': renderExamPending,
+    'exam-history': renderExamHistory,
+    'exam-chat': renderChat,
+    'parent-view': renderParentView,
+    'parent-chat': renderChat,
+    'messages': renderMessages,
+    'profile': renderProfile,
+  };
+  (renderers[route] || (()=>{}))();
+}
+function setMain(html){ document.getElementById('main-content').innerHTML = html; }
+function loadingHtml(){ return `<div class="empty-state"><div class="icon">⏳</div>جاري التحميل...</div>`; }
+
+/* =========================================================
+   ADMIN: OVERVIEW
+========================================================= */
+async function renderAdminOverview(){
+  setMain(loadingHtml());
+  let students = [], users = [];
+  try{
+    [students, users] = await Promise.all([api('/students'), api('/users')]);
+  }catch(e){ return; }
+  DATA.students = students; DATA.users = users;
+  const totalStudents = DATA.students.length;
+  const totalTeachers = DATA.users.filter(u=>u.role==='teacher').length;
+  const pendingExams = DATA.students.filter(s=>s.examStatus==='pending').length;
+  const doneExams = DATA.students.filter(s=>s.examStatus==='done').length;
+  setMain(`
+    <h1 class="page-title">نظرة عامة</h1>
+    <p class="page-sub">أهلاً ${esc(currentUser.name)}، إليك ملخص حالة المدرسة</p>
+    <div class="stat-row">
+      <div class="stat-card"><div class="num">${totalStudents}</div><div class="lbl">إجمالي الطلاب</div></div>
+      <div class="stat-card"><div class="num">${totalTeachers}</div><div class="lbl">عدد المحفّظين</div></div>
+      <div class="stat-card"><div class="num">${pendingExams}</div><div class="lbl">بانتظار الاختبار</div></div>
+      <div class="stat-card"><div class="num">${doneExams}</div><div class="lbl">اختبارات مكتملة</div></div>
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-display);color:var(--green-800);margin-top:0;">آخر الطلاب المضافين</h3>
+      ${studentsMiniTable(DATA.students.slice(-5).reverse())}
+    </div>
+  `);
+}
+function studentsMiniTable(list){
+  if(!list.length) return `<p class="muted">لا يوجد طلاب بعد.</p>`;
+  return `<table><thead><tr><th>الاسم</th><th>المحفّظ</th><th>المستوى</th><th>حالة الاختبار</th></tr></thead><tbody>
+    ${list.map(s=>`<tr><td>${esc(s.fullName)}</td><td>${esc(s.teacherName||'-')}</td><td>${esc(s.level||'-')}</td><td>${examTag(s.examStatus)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+function examTag(status){
+  if(status==='pending') return `<span class="tag tag-pending">بانتظار الاختبار</span>`;
+  if(status==='done') return `<span class="tag tag-done">تم الاختبار</span>`;
+  return `<span class="tag tag-none">لم يُحوَّل</span>`;
+}
+function daysLeft(endDate){
+  const diff = Math.ceil((new Date(endDate) - new Date(new Date().toISOString().slice(0,10))) / 86400000);
+  return diff > 0 ? diff : 0;
+}
+function suspensionBadge(s){
+  if(!s.suspension) return '';
+  return `<span class="tag" style="background:var(--danger-bg);color:var(--danger);margin-inline-start:6px;">مفصول · متبقٍ ${daysLeft(s.suspension.endDate)} يوم</span>`;
+}
+function requestBadges(s){
+  let html = '';
+  if(s.suspensionRequest && s.suspensionRequest.status==='pending'){
+    html += `<span class="tag tag-pending" style="margin-inline-start:6px;">طلب فصل قيد المراجعة</span>`;
+  }
+  if(s.classTransferRequest && s.classTransferRequest.status==='pending'){
+    html += `<span class="tag tag-pending" style="margin-inline-start:6px;">طلب نقل حلقة قيد المراجعة</span>`;
+  }
+  return html;
+}
+
+/* =========================================================
+   ADMIN: SCHOOL INFO
+========================================================= */
+async function renderAdminSchool(){
+  setMain(loadingHtml());
+  await fetchSchoolInfo();
+  const s = DATA.school;
+  setMain(`
+    <h1 class="page-title">معلومات المدرسة</h1>
+    <p class="page-sub">هذه البيانات تظهر في صفحة تسجيل الدخول وفي أعلى كل الصفحات</p>
+    <div class="card" style="max-width:640px;">
+      <div class="field">
+        <label>شعار المدرسة</label>
+        <input type="file" id="school-logo-input" accept="image/*" onchange="handleLogoUpload(this)">
+        <div id="logo-preview" style="margin-top:8px;">${s.logo?`<img src="${s.logo}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid var(--gold-500);">`:''}</div>
+      </div>
+      <div class="field"><label>اسم المدرسة</label><input id="sc-name" value="${esc(s.name)}"></div>
+      <div class="field"><label>شعار فرعي / وصف قصير</label><input id="sc-tagline" value="${esc(s.tagline)}"></div>
+      <div class="grid2">
+        <div class="field"><label>رقم الجوال</label><input id="sc-phone" value="${esc(s.phone)}" placeholder="+970 5X XXX XXXX"></div>
+        <div class="field"><label>رقم الواتساب</label><input id="sc-whatsapp" value="${esc(s.whatsapp)}" placeholder="+970 5X XXX XXXX"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>رابط صفحة الفيسبوك</label><input id="sc-fb" value="${esc(s.facebook)}" placeholder="https://facebook.com/..."></div>
+        <div class="field"><label>رابط صفحة الإنستغرام</label><input id="sc-ig" value="${esc(s.instagram)}" placeholder="https://instagram.com/..."></div>
+      </div>
+      <div class="field"><label>رابط مجموعة الطلاب على واتساب</label><input id="sc-wgroup" value="${esc(s.whatsappGroup)}" placeholder="https://chat.whatsapp.com/..."></div>
+      <button class="btn btn-primary" onclick="saveSchoolInfoForm()">حفظ التغييرات</button>
+    </div>
+  `);
+}
+function handleLogoUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const size = 160;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width-minSide)/2, sy = (img.height-minSide)/2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById('logo-preview').innerHTML = `<img src="${dataUrl}" style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid var(--gold-500);">`;
+      document.getElementById('logo-preview').dataset.value = dataUrl;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+async function saveSchoolInfoForm(){
+  const logoPreview = document.getElementById('logo-preview');
+  const payload = {
+    name: document.getElementById('sc-name').value.trim() || 'مدرسة تحفيظ القرآن الكريم',
+    tagline: document.getElementById('sc-tagline').value.trim(),
+    phone: document.getElementById('sc-phone').value.trim(),
+    whatsapp: document.getElementById('sc-whatsapp').value.trim(),
+    facebook: document.getElementById('sc-fb').value.trim(),
+    instagram: document.getElementById('sc-ig').value.trim(),
+    whatsappGroup: document.getElementById('sc-wgroup').value.trim(),
+  };
+  if(logoPreview && logoPreview.dataset.value) payload.logo = logoPreview.dataset.value;
+  try{
+    DATA.school = await api('/school', { method:'PUT', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  renderBranding();
+  showToast('تم حفظ معلومات المدرسة');
+}
+
+/* =========================================================
+   ADMIN: USERS
+========================================================= */
+async function renderAdminUsers(){
+  setMain(loadingHtml());
+  try{
+    [DATA.users, DATA.students] = await Promise.all([api('/users'), api('/students')]);
+  }catch(e){ return; }
+  setMain(`
+    <div class="section-head">
+      <div><h1 class="page-title">المستخدمون</h1><p class="page-sub">إدارة، محفّظون، لجنة اختبارات، وأولياء أمور</p></div>
+      <button class="btn btn-gold" onclick="openUserModal()">+ إضافة مستخدم</button>
+    </div>
+    <div class="card">
+      ${DATA.users.length ? `<table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>مرتبط بـ</th><th></th></tr></thead><tbody>
+        ${DATA.users.map(u=>{
+          const linked = u.role==='parent' ? (DATA.students.find(s=>s.id===u.studentId)?.fullName || '—') : '';
+          return `<tr>
+            <td>${esc(u.name)}</td>
+            <td>${esc(u.username)}</td>
+            <td><span class="badge-role badge-${u.role}">${roleLabel(u.role)}</span></td>
+            <td>${esc(linked)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="openUserModal('${u.id}')">تعديل</button>
+              ${u.id===currentUser.id ? '' : `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">حذف</button>`}
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>` : `<div class="empty-state"><div class="icon">👤</div>لا يوجد مستخدمون بعد</div>`}
+    </div>
+  `);
+}
+function openUserModal(existingId){
+  const existing = existingId ? DATA.users.find(u=>u.id===existingId) : null;
+  const studentOptions = DATA.students.map(s=>`<option value="${s.id}" ${existing && existing.studentId===s.id?'selected':''}>${esc(s.fullName)}</option>`).join('');
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.id='user-modal';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <h3>${existing?'تعديل مستخدم':'إضافة مستخدم جديد'}</h3>
+      <div class="field"><label>الاسم الكامل</label><input id="nu-name" value="${existing?esc(existing.name):''}"></div>
+      <div class="grid2">
+        <div class="field"><label>اسم المستخدم</label><input id="nu-username" value="${existing?esc(existing.username):''}" ${existing?'disabled style="background:var(--sand);"':''}></div>
+        <div class="field"><label>${existing?'كلمة مرور جديدة (اختياري)':'كلمة المرور'}</label><input id="nu-password" type="text" placeholder="${existing?'اتركه فارغاً لعدم التغيير':''}"></div>
+      </div>
+      <div class="field">
+        <label>الدور</label>
+        <select id="nu-role" onchange="toggleParentField()">
+          <option value="admin" ${existing&&existing.role==='admin'?'selected':''}>إدارة</option>
+          <option value="teacher" ${existing&&existing.role==='teacher'?'selected':''}>محفّظ</option>
+          <option value="exam" ${existing&&existing.role==='exam'?'selected':''}>لجنة اختبارات</option>
+          <option value="parent" ${existing&&existing.role==='parent'?'selected':''}>ولي أمر</option>
+        </select>
+      </div>
+      <div class="field ${existing&&existing.role==='parent'?'':'hidden'}" id="nu-student-field">
+        <label>الطالب المرتبط (لولي الأمر)</label>
+        <select id="nu-student">${studentOptions || '<option value="">لا يوجد طلاب بعد</option>'}</select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="btn btn-primary" onclick="${existing?`saveUserEdit('${existing.id}')`:'createUser()'}">حفظ</button>
+        <button class="btn btn-outline" onclick="closeModal('user-modal')">إلغاء</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+function toggleParentField(){
+  const role = document.getElementById('nu-role').value;
+  document.getElementById('nu-student-field').classList.toggle('hidden', role!=='parent');
+}
+function closeModal(id){ const m=document.getElementById(id); if(m) m.remove(); }
+async function createUser(){
+  const name = document.getElementById('nu-name').value.trim();
+  const username = document.getElementById('nu-username').value.trim();
+  const password = document.getElementById('nu-password').value;
+  const role = document.getElementById('nu-role').value;
+  if(!name || !username || !password){ showToast('الرجاء تعبئة جميع الحقول', true); return; }
+  const payload = { name, username, password, role };
+  if(role==='parent'){
+    const sid = document.getElementById('nu-student').value;
+    if(!sid){ showToast('الرجاء اختيار الطالب المرتبط', true); return; }
+    payload.studentId = sid;
+  }
+  try{
+    await api('/users', { method:'POST', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  closeModal('user-modal');
+  showToast('تم إنشاء المستخدم بنجاح');
+  renderAdminUsers();
+}
+async function saveUserEdit(id){
+  const name = document.getElementById('nu-name').value.trim();
+  const password = document.getElementById('nu-password').value;
+  const role = document.getElementById('nu-role').value;
+  const payload = { name, role };
+  if(password) payload.password = password;
+  if(role==='parent'){
+    const sid = document.getElementById('nu-student').value;
+    if(!sid){ showToast('الرجاء اختيار الطالب المرتبط', true); return; }
+    payload.studentId = sid;
+  }
+  try{
+    await api('/users/'+id, { method:'PUT', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  closeModal('user-modal');
+  showToast('تم حفظ تعديلات المستخدم');
+  renderAdminUsers();
+}
+async function deleteUser(id){
+  if(!confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+  try{
+    await api('/users/'+id, { method:'DELETE' });
+  }catch(e){ return; }
+  showToast('تم حذف المستخدم');
+  renderAdminUsers();
+}
+
+/* =========================================================
+   ADMIN: ALL STUDENTS
+========================================================= */
+async function renderAdminStudents(){
+  setMain(loadingHtml());
+  try{
+    [DATA.students, DATA.users] = await Promise.all([api('/students'), api('/users')]);
+  }catch(e){ return; }
+  const teachers = DATA.users.filter(u=>u.role==='teacher');
+  setMain(`
+    <div class="section-head">
+      <div><h1 class="page-title">كل الطلاب</h1><p class="page-sub">عرض وإدارة بيانات جميع الطلاب، وتتبع كل طالب مع محفّظه</p></div>
+      <button class="btn btn-gold" onclick="renderAdminStudentForm(null)">+ إضافة طالب</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="num">${DATA.students.length}</div><div class="lbl">إجمالي الطلاب</div></div>
+      ${teachers.map(t=>`<div class="stat-card"><div class="num">${DATA.students.filter(s=>s.teacherId===t.id).length}</div><div class="lbl">طلاب ${esc(t.name)}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <select id="adm-st-filter" onchange="renderAdminStudentsTable()">
+          <option value="">كل المحفّظين</option>
+          ${teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
+        </select>
+        <input id="adm-st-search" placeholder="بحث بالاسم..." oninput="renderAdminStudentsTable()">
+      </div>
+      <div id="adm-students-table"></div>
+    </div>
+  `);
+  renderAdminStudentsTable();
+}
+function renderAdminStudentsTable(){
+  const teacherId = document.getElementById('adm-st-filter').value;
+  const q = document.getElementById('adm-st-search').value.trim().toLowerCase();
+  let list = DATA.students;
+  if(teacherId) list = list.filter(s=>s.teacherId===teacherId);
+  if(q) list = list.filter(s=>(s.fullName||'').toLowerCase().includes(q));
+  document.getElementById('adm-students-table').innerHTML = list.length ? fullStudentsTable(list, true) : `<div class="empty-state"><div class="icon">📖</div>لا يوجد طلاب مطابقون</div>`;
+}
+function fullStudentsTable(list, withActions){
+  return `<div style="overflow-x:auto;"><table><thead><tr>
+    <th>الاسم الرباعي</th><th>رقم الهوية</th><th>هوية الأب</th><th>الجوال</th><th>العمر</th>
+    <th>تاريخ الميلاد</th><th>آخر حفظ</th><th>المستوى</th><th>المحفّظ</th><th>حالة الاختبار</th>${withActions?'<th></th>':''}
+  </tr></thead><tbody>
+  ${list.map(s=>`<tr>
+    <td>${esc(s.fullName)}${suspensionBadge(s)}${requestBadges(s)}</td><td>${esc(s.nationalId)}</td><td>${esc(s.fatherNationalId)}</td>
+    <td>${esc(s.phone)}</td><td>${esc(s.age)}</td><td>${esc(s.birthDate)}</td>
+    <td>${esc(s.lastMemorization)}</td><td>${esc(s.level)}</td><td>${esc(s.teacherName)}</td><td>${examTag(s.examStatus)}</td>
+    ${withActions?`<td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="renderAdminStudentForm('${s.id}')">تعديل</button> <button class="btn btn-danger btn-sm" onclick="adminDeleteStudent('${s.id}')">حذف</button></td>`:''}
+  </tr>`).join('')}
+  </tbody></table></div>`;
+}
+function renderAdminStudentForm(existingId){
+  const s = existingId ? DATA.students.find(x=>x.id===existingId) : { fullName:'', nationalId:'', fatherNationalId:'', phone:'', age:'', birthDate:'', lastMemorization:'', level:'', teacherId:'' };
+  const teachers = DATA.users.filter(u=>u.role==='teacher');
+  setMain(`
+    <h1 class="page-title">${existingId?'تعديل بيانات الطالب':'إضافة طالب جديد'}</h1>
+    <p class="page-sub">بإمكان الإدارة إضافة أو تعديل أي طالب وتحديد المحفّظ المسؤول عنه</p>
+    <div class="card" style="max-width:680px;">
+      <div class="grid2">
+        <div class="field"><label>الاسم رباعي</label><input id="ast-fullName" value="${esc(s.fullName)}"></div>
+        <div class="field"><label>رقم الهوية</label><input id="ast-nationalId" value="${esc(s.nationalId)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>رقم هوية الأب</label><input id="ast-fatherNationalId" value="${esc(s.fatherNationalId)}"></div>
+        <div class="field"><label>رقم الجوال</label><input id="ast-phone" value="${esc(s.phone)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>العمر</label><input id="ast-age" type="number" min="1" value="${esc(s.age)}"></div>
+        <div class="field"><label>تاريخ الميلاد</label><input id="ast-birthDate" type="date" value="${esc(s.birthDate)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>آخر حفظ</label><input id="ast-lastMemorization" value="${esc(s.lastMemorization)}"></div>
+        <div class="field"><label>المستوى</label>
+          <select id="ast-level">${['مبتدئ','متوسط','متقدم','ممتاز'].map(l=>`<option ${s.level===l?'selected':''}>${l}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="field">
+        <label>المحفّظ المسؤول</label>
+        <select id="ast-teacher">
+          <option value="">— اختر محفّظاً —</option>
+          ${teachers.map(t=>`<option value="${t.id}" ${s.teacherId===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button class="btn btn-primary" onclick="saveAdminStudentForm(${existingId?`'${existingId}'`:'null'})">${existingId?'حفظ التعديلات':'إضافة الطالب'}</button>
+        <button class="btn btn-outline" onclick="navigate('admin-students')">إلغاء</button>
+      </div>
+    </div>
+  `);
+}
+async function saveAdminStudentForm(existingId){
+  const fullName = document.getElementById('ast-fullName').value.trim();
+  const nationalId = document.getElementById('ast-nationalId').value.trim();
+  const teacherId = document.getElementById('ast-teacher').value;
+  if(!fullName || !nationalId){ showToast('الاسم الرباعي ورقم الهوية مطلوبان', true); return; }
+  if(!teacherId){ showToast('الرجاء اختيار المحفّظ المسؤول', true); return; }
+  const payload = {
+    fullName, nationalId,
+    fatherNationalId: document.getElementById('ast-fatherNationalId').value.trim(),
+    phone: document.getElementById('ast-phone').value.trim(),
+    age: document.getElementById('ast-age').value.trim(),
+    birthDate: document.getElementById('ast-birthDate').value,
+    lastMemorization: document.getElementById('ast-lastMemorization').value.trim(),
+    level: document.getElementById('ast-level').value,
+    teacherId
+  };
+  try{
+    if(existingId){
+      await api('/students/'+existingId, { method:'PUT', body: JSON.stringify(payload) });
+    }else{
+      await api('/students', { method:'POST', body: JSON.stringify(payload) });
+    }
+  }catch(e){ return; }
+  showToast('تم حفظ بيانات الطالب');
+  navigate('admin-students');
+}
+async function adminDeleteStudent(id){
+  if(!confirm('هل أنت متأكد من حذف هذا الطالب؟ لا يمكن التراجع.')) return;
+  try{
+    await api('/students/'+id, { method:'DELETE' });
+  }catch(e){ return; }
+  DATA.students = DATA.students.filter(s=>s.id!==id);
+  renderAdminStudentsTable();
+  showToast('تم حذف الطالب');
+}
+
+/* =========================================================
+   ADMIN: ATTENDANCE OVERVIEW (all teachers, across days)
+========================================================= */
+async function renderAdminAttendance(){
+  setMain(loadingHtml());
+  try{
+    [DATA.students, DATA.users] = await Promise.all([api('/students'), api('/users')]);
+  }catch(e){ return; }
+  const teachers = DATA.users.filter(u=>u.role==='teacher');
+  const today = new Date().toISOString().slice(0,10);
+  setMain(`
+    <h1 class="page-title">الحضور والغياب</h1>
+    <p class="page-sub">متابعة الحضور والغياب لكل الطلاب على مدار الأيام</p>
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="font-family:var(--font-display);color:var(--green-800);margin-top:0;">الغياب اليوم (${esc(today)})</h3>
+      <div id="adm-absent-today"></div>
+    </div>
+    <div class="card">
+      <div class="filter-bar">
+        <select id="adm-att-filter" onchange="renderAdminAttendanceMatrix()">
+          <option value="">كل المحفّظين</option>
+          ${teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
+        </select>
+        <label style="font-size:13px;color:var(--ink-muted);">عدد الأيام المعروضة:
+          <select id="adm-att-days" onchange="renderAdminAttendanceMatrix()">
+            <option value="7">آخر 7 أيام</option>
+            <option value="14" selected>آخر 14 يوم</option>
+            <option value="30">آخر 30 يوم</option>
+          </select>
+        </label>
+      </div>
+      <div id="adm-att-matrix" class="att-matrix-wrap"></div>
+    </div>
+  `);
+  renderAdminAbsentToday();
+  renderAdminAttendanceMatrix();
+}
+function renderAdminAbsentToday(){
+  const today = new Date().toISOString().slice(0,10);
+  const absent = DATA.students.filter(s => s.attendance && s.attendance[today] === 'absent');
+  const box = document.getElementById('adm-absent-today');
+  box.innerHTML = absent.length
+    ? absent.map(s=>`<span class="absentee-pill">🔴 ${esc(s.fullName)} · ${esc(s.teacherName)}</span>`).join('')
+    : `<p class="muted">لا يوجد غياب مسجل اليوم بعد.</p>`;
+}
+function lastNDates(n){
+  const arr = [];
+  const d = new Date();
+  for(let i=0;i<n;i++){
+    arr.push(new Date(d.getFullYear(), d.getMonth(), d.getDate()-i).toISOString().slice(0,10));
+  }
+  return arr;
+}
+function renderAdminAttendanceMatrix(){
+  const teacherId = document.getElementById('adm-att-filter').value;
+  const days = parseInt(document.getElementById('adm-att-days').value, 10);
+  let list = DATA.students;
+  if(teacherId) list = list.filter(s=>s.teacherId===teacherId);
+  const dates = lastNDates(days);
+  const box = document.getElementById('adm-att-matrix');
+  if(!list.length){ box.innerHTML = `<p class="muted">لا يوجد طلاب لعرضهم.</p>`; return; }
+  box.innerHTML = `<table class="att-matrix"><thead><tr>
+    <th>الطالب</th>${dates.map(d=>`<th>${esc(d.slice(5))}</th>`).join('')}
+  </tr></thead><tbody>
+  ${list.map(s=>`<tr><td>${esc(s.fullName)}</td>${dates.map(d=>{
+    const st = s.attendance ? s.attendance[d] : null;
+    if(st==='present') return `<td class="att-cell-present">✓</td>`;
+    if(st==='absent') return `<td class="att-cell-absent">✗</td>`;
+    return `<td class="att-cell-none">—</td>`;
+  }).join('')}</tr>`).join('')}
+  </tbody></table>`;
+}
+
+/* =========================================================
+   ADMIN: TEACHER REQUESTS (suspension + class transfer)
+========================================================= */
+async function renderAdminRequests(){
+  setMain(loadingHtml());
+  try{
+    [DATA.students, DATA.users] = await Promise.all([api('/students'), api('/users')]);
+  }catch(e){ return; }
+  const teachers = DATA.users.filter(u=>u.role==='teacher');
+  const suspensionReqs = DATA.students.filter(s=>s.suspensionRequest && s.suspensionRequest.status==='pending');
+  const transferReqs = DATA.students.filter(s=>s.classTransferRequest && s.classTransferRequest.status==='pending');
+  setMain(`
+    <h1 class="page-title">طلبات المحفّظين</h1>
+    <p class="page-sub">طلبات فصل الطلاب ونقلهم إلى حلقات أخرى بانتظار موافقتك</p>
+
+    <h3 style="font-family:var(--font-display);color:var(--green-800);">طلبات الفصل</h3>
+    ${suspensionReqs.length ? suspensionReqs.map(s=>`
+      <div class="card" style="margin-bottom:14px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <b style="font-size:16px;color:var(--green-800);">${esc(s.fullName)}</b>
+            <div class="muted">قدّمه: ${esc(s.suspensionRequest.requestedByTeacherName)} بتاريخ ${esc(s.suspensionRequest.date)}</div>
+            <div class="muted">السبب: ${esc(s.suspensionRequest.reason)}</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>مدة الفصل (بالأيام)</label><input type="number" min="1" id="susp-days-${s.id}" placeholder="مثال: 7"></div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" onclick="decideSuspension('${s.id}', true)">موافقة وفصل الطالب</button>
+          <button class="btn btn-danger" onclick="decideSuspension('${s.id}', false)">رفض الطلب</button>
+        </div>
+      </div>
+    `).join('') : `<div class="card empty-state" style="margin-bottom:22px;"><div class="icon">✅</div>لا يوجد طلبات فصل حالياً</div>`}
+
+    <h3 style="font-family:var(--font-display);color:var(--green-800);">طلبات نقل حلقة</h3>
+    ${transferReqs.length ? transferReqs.map(s=>`
+      <div class="card" style="margin-bottom:14px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <b style="font-size:16px;color:var(--green-800);">${esc(s.fullName)}</b>
+            <div class="muted">من: ${esc(s.teacherName)} · قدّمه بتاريخ ${esc(s.classTransferRequest.date)}</div>
+            <div class="muted">السبب: ${esc(s.classTransferRequest.reason)}</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>نقل إلى المحفّظ</label>
+          <select id="transfer-to-${s.id}">
+            ${teachers.filter(t=>t.id!==s.teacherId).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" onclick="decideClassTransfer('${s.id}', true)">موافقة ونقل الطالب</button>
+          <button class="btn btn-danger" onclick="decideClassTransfer('${s.id}', false)">رفض الطلب</button>
+        </div>
+      </div>
+    `).join('') : `<div class="card empty-state"><div class="icon">✅</div>لا يوجد طلبات نقل حالياً</div>`}
+  `);
+}
+async function decideSuspension(sid, approve){
+  const payload = { approve };
+  if(approve){
+    const days = document.getElementById('susp-days-'+sid).value;
+    if(!days || days < 1){ showToast('الرجاء تحديد مدة الفصل بالأيام', true); return; }
+    payload.durationDays = days;
+  }
+  try{
+    await api('/students/'+sid+'/suspension-decision', { method:'POST', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  showToast(approve ? 'تم فصل الطالب' : 'تم رفض طلب الفصل');
+  renderAdminRequests();
+}
+async function decideClassTransfer(sid, approve){
+  const payload = { approve };
+  if(approve){
+    payload.toTeacherId = document.getElementById('transfer-to-'+sid).value;
+  }
+  try{
+    await api('/students/'+sid+'/class-transfer-decision', { method:'POST', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  showToast(approve ? 'تم نقل الطالب إلى الحلقة الجديدة' : 'تم رفض طلب النقل');
+  renderAdminRequests();
+}
+
+/* =========================================================
+   ADMIN: SUSPENDED STUDENTS
+========================================================= */
+async function renderAdminSuspended(){
+  setMain(loadingHtml());
+  try{
+    [DATA.students, DATA.users] = await Promise.all([api('/students'), api('/users')]);
+  }catch(e){ return; }
+  const teachers = DATA.users.filter(u=>u.role==='teacher');
+  const suspended = DATA.students.filter(s=>s.suspension);
+  setMain(`
+    <h1 class="page-title">الطلاب المفصولون</h1>
+    <p class="page-sub">جميع بياناتهم وعلاماتهم ونشاطاتهم محفوظة كما هي، ويمكنك نقلهم لمحفّظ آخر أو استرجاعهم في أي وقت</p>
+    <div class="card">
+      ${suspended.length ? suspended.map(s=>`
+        <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+          <div class="section-head" style="margin-bottom:8px;">
+            <div>
+              <b style="font-size:16px;color:var(--green-800);">${esc(s.fullName)}</b>
+              ${suspensionBadge(s)}
+              <div class="muted">المحفّظ الحالي: ${esc(s.teacherName)} · المستوى: ${esc(s.level)} · آخر حفظ: ${esc(s.lastMemorization||'-')}</div>
+              <div class="muted">سبب الفصل: ${esc(s.suspension.reason)} · من ${esc(s.suspension.startDate)} إلى ${esc(s.suspension.endDate)}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <select id="reassign-${s.id}" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:9px;">
+              ${teachers.map(t=>`<option value="${t.id}" ${t.id===s.teacherId?'selected':''}>${esc(t.name)}</option>`).join('')}
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="reassignSuspendedStudent('${s.id}')">نقل لهذا المحفّظ (مع كل بياناته)</button>
+            <button class="btn btn-primary btn-sm" onclick="restoreStudent('${s.id}')">استرجاع الطالب الآن</button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state"><div class="icon">✅</div>لا يوجد طلاب مفصولون حالياً</div>`}
+    </div>
+  `);
+}
+async function reassignSuspendedStudent(sid){
+  const teacherId = document.getElementById('reassign-'+sid).value;
+  try{
+    await api('/students/'+sid, { method:'PUT', body: JSON.stringify({ teacherId }) });
+  }catch(e){ return; }
+  showToast('تم نقل الطالب مع كامل بياناته');
+  renderAdminSuspended();
+}
+async function restoreStudent(sid){
+  if(!confirm('هل تريد استرجاع هذا الطالب وإنهاء الفصل الآن؟')) return;
+  try{
+    await api('/students/'+sid+'/restore', { method:'POST' });
+  }catch(e){ return; }
+  showToast('تم استرجاع الطالب');
+  renderAdminSuspended();
+}
+
+/* =========================================================
+   TEACHER: MY STUDENTS
+========================================================= */
+function myStudents(){ return DATA.students; } // server already scopes /students to the teacher's own list
+async function renderTeacherStudents(){
+  setMain(loadingHtml());
+  try{ DATA.students = await api('/students'); }catch(e){ return; }
+  const list = myStudents();
+  setMain(`
+    <div class="section-head">
+      <div><h1 class="page-title">طلابي</h1><p class="page-sub">قائمة الطلاب الذين تشرف عليهم</p></div>
+      <button class="btn btn-gold" onclick="navigate('teacher-add')">+ إضافة طالب</button>
+    </div>
+    <div class="card">
+      ${list.length ? `<div style="overflow-x:auto;"><table><thead><tr>
+        <th>الاسم</th><th>العمر</th><th>الجوال</th><th>آخر حفظ</th><th>المستوى</th><th>حالة الاختبار</th><th>نتيجة الاختبار</th><th></th>
+      </tr></thead><tbody>
+      ${list.map(s=>`<tr>
+        <td>${esc(s.fullName)}${suspensionBadge(s)}${requestBadges(s)}</td><td>${esc(s.age)}</td><td>${esc(s.phone)}</td><td>${esc(s.lastMemorization)}</td>
+        <td>${esc(s.level)}</td><td>${examTag(s.examStatus)}</td>
+        <td>${s.examResult ? `${esc(s.examResult.score)} / ${esc(s.examResult.level)}` : '—'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="editStudent('${s.id}')">تعديل</button>
+          ${!s.suspension && (!s.suspensionRequest || s.suspensionRequest.status!=='pending') ? `<button class="btn btn-danger btn-sm" onclick="openSuspensionRequestModal('${s.id}')">طلب فصل</button>` : ''}
+          ${(!s.classTransferRequest || s.classTransferRequest.status!=='pending') ? `<button class="btn btn-outline btn-sm" onclick="openClassTransferRequestModal('${s.id}')">نقل لحلقة أخرى</button>` : ''}
+        </td>
+      </tr>`).join('')}
+      </tbody></table></div>` : `<div class="empty-state"><div class="icon">📖</div>لم تقم بإضافة أي طالب بعد<br><button class="btn btn-primary" style="margin-top:14px;" onclick="navigate('teacher-add')">إضافة أول طالب</button></div>`}
+    </div>
+  `);
+}
+function openSuspensionRequestModal(sid){
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.id='susp-modal';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <h3>طلب فصل طالب</h3>
+      <p class="muted">سيُرفع الطلب إلى إدارة المدرسة لاتخاذ القرار، وتحديد مدة الفصل عند الموافقة.</p>
+      <div class="field"><label>سبب الفصل</label><textarea id="susp-reason" rows="3"></textarea></div>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="btn btn-danger" onclick="submitSuspensionRequest('${sid}')">إرسال الطلب للإدارة</button>
+        <button class="btn btn-outline" onclick="closeModal('susp-modal')">إلغاء</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+async function submitSuspensionRequest(sid){
+  const reason = document.getElementById('susp-reason').value.trim();
+  if(!reason){ showToast('الرجاء ذكر سبب الفصل', true); return; }
+  try{
+    await api('/students/'+sid+'/suspension-request', { method:'POST', body: JSON.stringify({ reason }) });
+  }catch(e){ return; }
+  closeModal('susp-modal');
+  showToast('تم إرسال طلب الفصل للإدارة');
+  renderTeacherStudents();
+}
+function openClassTransferRequestModal(sid){
+  const modal = document.createElement('div');
+  modal.className='modal-overlay';
+  modal.id='ctr-modal';
+  modal.innerHTML = `
+    <div class="modal-box">
+      <h3>طلب نقل الطالب لحلقة أخرى</h3>
+      <p class="muted">تبقى كل بيانات الطالب وحضوره وعلاماته كما هي، وستقوم الإدارة باختيار المحفّظ الجديد عند الموافقة.</p>
+      <div class="field"><label>سبب النقل</label><textarea id="ctr-reason" rows="3"></textarea></div>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="btn btn-primary" onclick="submitClassTransferRequest('${sid}')">إرسال الطلب للإدارة</button>
+        <button class="btn btn-outline" onclick="closeModal('ctr-modal')">إلغاء</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+async function submitClassTransferRequest(sid){
+  const reason = document.getElementById('ctr-reason').value.trim();
+  if(!reason){ showToast('الرجاء ذكر سبب النقل', true); return; }
+  try{
+    await api('/students/'+sid+'/class-transfer-request', { method:'POST', body: JSON.stringify({ reason }) });
+  }catch(e){ return; }
+  closeModal('ctr-modal');
+  showToast('تم إرسال طلب النقل للإدارة');
+  renderTeacherStudents();
+}
+function editStudent(id){
+  const s = DATA.students.find(x=>x.id===id);
+  if(!s) return;
+  renderStudentForm(s);
+}
+
+/* =========================================================
+   TEACHER: ADD / EDIT STUDENT
+========================================================= */
+function renderTeacherAdd(){ renderStudentForm(null); }
+function renderStudentForm(existing){
+  const s = existing || { fullName:'', nationalId:'', fatherNationalId:'', phone:'', age:'', birthDate:'', lastMemorization:'', level:'' };
+  setMain(`
+    <h1 class="page-title">${existing?'تعديل بيانات الطالب':'إضافة طالب جديد'}</h1>
+    <p class="page-sub">المحفّظ: ${esc(currentUser.name)}</p>
+    <div class="card" style="max-width:680px;">
+      <div class="grid2">
+        <div class="field"><label>الاسم رباعي</label><input id="st-fullName" value="${esc(s.fullName)}" placeholder="الاسم الأول والأب والجد والعائلة"></div>
+        <div class="field"><label>رقم الهوية</label><input id="st-nationalId" value="${esc(s.nationalId)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>رقم هوية الأب</label><input id="st-fatherNationalId" value="${esc(s.fatherNationalId)}"></div>
+        <div class="field"><label>رقم الجوال</label><input id="st-phone" value="${esc(s.phone)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>العمر</label><input id="st-age" type="number" min="1" value="${esc(s.age)}"></div>
+        <div class="field"><label>تاريخ الميلاد</label><input id="st-birthDate" type="date" value="${esc(s.birthDate)}"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>آخر حفظ</label><input id="st-lastMemorization" value="${esc(s.lastMemorization)}" placeholder="مثال: سورة الكهف"></div>
+        <div class="field"><label>المستوى</label>
+          <select id="st-level">
+            ${['مبتدئ','متوسط','متقدم','ممتاز'].map(l=>`<option ${s.level===l?'selected':''}>${l}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:6px;">
+        <button class="btn btn-primary" onclick="saveStudentForm(${existing? `'${existing.id}'` : 'null'})">${existing?'حفظ التعديلات':'إضافة الطالب'}</button>
+        ${existing ? `<button class="btn btn-danger" onclick="deleteStudent('${existing.id}')">حذف الطالب</button>` : ''}
+      </div>
+    </div>
+  `);
+}
+async function saveStudentForm(existingId){
+  const fullName = document.getElementById('st-fullName').value.trim();
+  const nationalId = document.getElementById('st-nationalId').value.trim();
+  if(!fullName || !nationalId){ showToast('الاسم الرباعي ورقم الهوية مطلوبان', true); return; }
+  const payload = {
+    fullName,
+    nationalId,
+    fatherNationalId: document.getElementById('st-fatherNationalId').value.trim(),
+    phone: document.getElementById('st-phone').value.trim(),
+    age: document.getElementById('st-age').value.trim(),
+    birthDate: document.getElementById('st-birthDate').value,
+    lastMemorization: document.getElementById('st-lastMemorization').value.trim(),
+    level: document.getElementById('st-level').value,
+  };
+  try{
+    if(existingId){
+      await api('/students/'+existingId, { method:'PUT', body: JSON.stringify(payload) });
+    }else{
+      await api('/students', { method:'POST', body: JSON.stringify(payload) });
+    }
+  }catch(e){ return; }
+  showToast('تم حفظ بيانات الطالب');
+  navigate('teacher-students');
+}
+async function deleteStudent(id){
+  if(!confirm('هل أنت متأكد من حذف هذا الطالب؟ لا يمكن التراجع.')) return;
+  try{
+    await api('/students/'+id, { method:'DELETE' });
+  }catch(e){ return; }
+  navigate('teacher-students');
+}
+
+/* =========================================================
+   TEACHER: ATTENDANCE
+========================================================= */
+async function renderTeacherAttendance(){
+  setMain(loadingHtml());
+  try{ DATA.students = await api('/students'); }catch(e){ return; }
+  const list = myStudents();
+  const today = new Date().toISOString().slice(0,10);
+  setMain(`
+    <h1 class="page-title">الحضور والغياب</h1>
+    <div class="card" style="max-width:760px;">
+      <div class="field" style="max-width:220px;">
+        <label>التاريخ</label>
+        <input type="date" id="att-date" value="${today}" onchange="renderAttendanceList()">
+      </div>
+      <div id="attendance-list"></div>
+      <button class="btn btn-primary" onclick="saveAttendance()" style="margin-top:10px;">حفظ الحضور</button>
+    </div>
+  `);
+  renderAttendanceList();
+}
+function renderAttendanceList(){
+  const list = myStudents();
+  const date = document.getElementById('att-date').value;
+  const box = document.getElementById('attendance-list');
+  if(!list.length){ box.innerHTML = `<p class="muted">لا يوجد طلاب لتسجيل حضورهم.</p>`; return; }
+  box.innerHTML = list.map(s=>{
+    const status = (s.attendance && s.attendance[date]) || '';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <span>${esc(s.fullName)}</span>
+      <div style="display:flex;gap:14px;">
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="radio" name="att_${s.id}" value="present" ${status==='present'?'checked':''}> حاضر</label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:13px;"><input type="radio" name="att_${s.id}" value="absent" ${status==='absent'?'checked':''}> غائب</label>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function saveAttendance(){
+  const date = document.getElementById('att-date').value;
+  if(!date){ showToast('الرجاء اختيار التاريخ', true); return; }
+  const jobs = [];
+  myStudents().forEach(s=>{
+    const checked = document.querySelector(`input[name="att_${s.id}"]:checked`);
+    if(checked){
+      jobs.push(api('/students/'+s.id+'/attendance', { method:'POST', body: JSON.stringify({ date, status: checked.value }) })
+        .then(()=>{ if(!s.attendance) s.attendance = {}; s.attendance[date] = checked.value; })
+        .catch(()=>{}));
+    }
+  });
+  await Promise.all(jobs);
+  showToast('تم حفظ سجل الحضور');
+}
+
+/* =========================================================
+   TEACHER: TRANSFER TO EXAM COMMITTEE
+========================================================= */
+async function renderTeacherTransfer(){
+  setMain(loadingHtml());
+  try{ DATA.students = await api('/students'); }catch(e){ return; }
+  const list = myStudents();
+  setMain(`
+    <h1 class="page-title">تحويل طالب للجنة الاختبارات</h1>
+    <div class="card" style="max-width:600px;">
+      ${list.length ? `
+      <div class="field">
+        <label>اختر الطالب</label>
+        <select id="tr-student">${list.map(s=>`<option value="${s.id}">${esc(s.fullName)} ${s.examStatus==='pending'?'(محوَّل مسبقاً)':''}</option>`).join('')}</select>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>الجزء</label>
+          <select id="tr-juz">${Array.from({length:30},(_,i)=>i+1).map(n=>`<option value="${n}">الجزء ${n}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>الحزب</label>
+          <select id="tr-hizb"><option value="1">الحزب الأول</option><option value="2">الحزب الثاني</option></select>
+        </div>
+      </div>
+      <div class="field"><label>ملاحظة للجنة الاختبارات (اختياري)</label><textarea id="tr-note" rows="3"></textarea></div>
+      <button class="btn btn-primary" onclick="submitTransfer()">تحويل للاختبار</button>
+      ` : `<div class="empty-state"><div class="icon">📖</div>أضف طلاباً أولاً لتتمكن من تحويلهم للاختبار</div>`}
+    </div>
+  `);
+}
+async function submitTransfer(){
+  const sid = document.getElementById('tr-student').value;
+  const payload = {
+    juz: document.getElementById('tr-juz').value,
+    hizb: document.getElementById('tr-hizb').value,
+    note: document.getElementById('tr-note').value.trim()
+  };
+  try{
+    await api('/students/'+sid+'/transfer', { method:'POST', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  showToast('تم تحويل الطالب إلى لجنة الاختبارات');
+  navigate('teacher-transfer');
+}
+
+/* =========================================================
+   EXAM COMMITTEE
+========================================================= */
+async function renderExamPending(){
+  setMain(loadingHtml());
+  try{ DATA.students = await api('/students'); }catch(e){ return; }
+  const list = DATA.students.filter(s=>s.examStatus==='pending').sort((a,b)=>{
+    const da = a.examRequest?.scheduledDate || '9999-99-99';
+    const db_ = b.examRequest?.scheduledDate || '9999-99-99';
+    return da.localeCompare(db_);
+  });
+  setMain(`
+    <h1 class="page-title">قائمة الانتظار</h1>
+    <p class="page-sub">الطلاب المحوَّلون من قِبل المحفّظين — حدّد موعد الاختبار، ثم سجّل النتيجة بعد أدائه</p>
+    ${list.length ? list.map(s=>`
+      <div class="card" style="margin-bottom:14px;">
+        <div class="section-head" style="margin-bottom:10px;">
+          <div>
+            <b style="font-size:16px;color:var(--green-800);">${esc(s.fullName)}</b>
+            <div class="muted">المحفّظ: ${esc(s.teacherName)} · الجزء ${esc(s.examRequest?.juz)} - الحزب ${esc(s.examRequest?.hizb)}</div>
+            ${s.examRequest?.note ? `<div class="muted">ملاحظة المحفّظ: ${esc(s.examRequest.note)}</div>` : ''}
+            ${s.examRequest?.scheduledDate
+              ? `<div class="muted" style="color:var(--green-700);font-weight:700;">📅 موعد الاختبار: ${esc(s.examRequest.scheduledDate)} ${esc(s.examRequest.scheduledTime||'')}</div>`
+              : `<div class="muted" style="color:var(--danger);">لم يُحدَّد موعد بعد</div>`}
+          </div>
+          ${examTag(s.examStatus)}
+        </div>
+        <div class="grid2">
+          <div class="field"><label>تاريخ الاختبار</label><input type="date" id="sch-date-${s.id}" value="${esc(s.examRequest?.scheduledDate||'')}"></div>
+          <div class="field"><label>الوقت (اختياري)</label><input type="time" id="sch-time-${s.id}" value="${esc(s.examRequest?.scheduledTime||'')}"></div>
+        </div>
+        <button class="btn btn-outline" style="margin-bottom:16px;" onclick="scheduleExam('${s.id}')">حفظ موعد الاختبار</button>
+        <div class="grid2">
+          <div class="field"><label>العلامة (من 100)</label><input type="number" min="0" max="100" id="ex-score-${s.id}"></div>
+          <div class="field"><label>المستوى</label>
+            <select id="ex-level-${s.id}">${['مبتدئ','متوسط','متقدم','ممتاز'].map(l=>`<option>${l}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="field"><label>ملاحظة للمحفّظ</label><textarea rows="2" id="ex-note-${s.id}"></textarea></div>
+        <button class="btn btn-primary" onclick="submitExamResult('${s.id}')">حفظ النتيجة النهائية</button>
+      </div>
+    `).join('') : `<div class="card empty-state"><div class="icon">✅</div>لا يوجد طلاب بانتظار الاختبار حالياً</div>`}
+  `);
+}
+async function scheduleExam(sid){
+  const scheduledDate = document.getElementById('sch-date-'+sid).value;
+  const scheduledTime = document.getElementById('sch-time-'+sid).value;
+  if(!scheduledDate){ showToast('الرجاء تحديد تاريخ الاختبار', true); return; }
+  try{
+    await api('/students/'+sid+'/schedule-exam', { method:'POST', body: JSON.stringify({ scheduledDate, scheduledTime }) });
+  }catch(e){ return; }
+  showToast('تم حفظ موعد الاختبار');
+  renderExamPending();
+}
+async function submitExamResult(sid){
+  const score = document.getElementById(`ex-score-${sid}`).value;
+  if(score===''){ showToast('الرجاء إدخال العلامة', true); return; }
+  const payload = {
+    score,
+    level: document.getElementById(`ex-level-${sid}`).value,
+    note: document.getElementById(`ex-note-${sid}`).value.trim()
+  };
+  try{
+    await api('/students/'+sid+'/exam-result', { method:'POST', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  showToast('تم حفظ نتيجة الاختبار');
+  renderExamPending();
+}
+async function renderExamHistory(){
+  setMain(loadingHtml());
+  try{ DATA.students = await api('/students'); }catch(e){ return; }
+  const list = DATA.students.filter(s=>s.examResult);
+  setMain(`
+    <h1 class="page-title">سجل الاختبارات</h1>
+    <div class="card">
+      ${list.length ? `<table><thead><tr><th>الطالب</th><th>المحفّظ</th><th>العلامة</th><th>المستوى</th><th>التاريخ</th><th>ملاحظة</th></tr></thead><tbody>
+      ${list.map(s=>`<tr><td>${esc(s.fullName)}</td><td>${esc(s.teacherName)}</td><td>${esc(s.examResult.score)}</td><td>${esc(s.examResult.level)}</td><td>${esc(s.examResult.date)}</td><td>${esc(s.examResult.note||'-')}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty-state"><div class="icon">🗂️</div>لا يوجد سجل اختبارات بعد</div>`}
+    </div>
+  `);
+}
+
+/* =========================================================
+   PARENT VIEW
+========================================================= */
+async function renderParentView(){
+  setMain(loadingHtml());
+  try{ DATA.students = await api('/students'); }catch(e){ return; }
+  const s = DATA.students[0];
+  if(!s){ setMain(`<div class="empty-state"><div class="icon">⚠️</div>لم يتم ربط حسابك بأي طالب بعد. تواصل مع إدارة المدرسة.</div>`); return; }
+  const attEntries = Object.entries(s.attendance||{}).sort((a,b)=> b[0].localeCompare(a[0])).slice(0,10);
+  const banners = [];
+  if(s.suspension){
+    banners.push(`<div class="card" style="background:var(--danger-bg);border-color:#ecc3bf;margin-bottom:16px;">
+      <b style="color:var(--danger);">⚠️ الطالب مفصول حالياً</b>
+      <div class="muted" style="margin-top:4px;">السبب: ${esc(s.suspension.reason)} · من ${esc(s.suspension.startDate)} إلى ${esc(s.suspension.endDate)} (متبقٍ ${daysLeft(s.suspension.endDate)} يوم)</div>
+    </div>`);
+  }
+  if(s.examStatus==='pending' && s.examRequest?.scheduledDate){
+    banners.push(`<div class="card" style="background:var(--green-100);border-color:#cfe3d7;margin-bottom:16px;">
+      <b style="color:var(--green-800);">📅 الطالب في قائمة انتظار الاختبار</b>
+      <div class="muted" style="margin-top:4px;">موعد الاختبار: ${esc(s.examRequest.scheduledDate)} ${esc(s.examRequest.scheduledTime||'')}</div>
+    </div>`);
+  } else if(s.examStatus==='pending'){
+    banners.push(`<div class="card" style="background:var(--green-100);border-color:#cfe3d7;margin-bottom:16px;">
+      <b style="color:var(--green-800);">📅 الطالب في قائمة انتظار الاختبار</b>
+      <div class="muted" style="margin-top:4px;">لم يُحدَّد موعد الاختبار بعد</div>
+    </div>`);
+  }
+  setMain(`
+    <h1 class="page-title">بيانات ${esc(s.fullName)}</h1>
+    <p class="page-sub">المحفّظ: ${esc(s.teacherName)}</p>
+    ${banners.join('')}
+    <div class="stat-row">
+      <div class="stat-card"><div class="num">${esc(s.level||'-')}</div><div class="lbl">المستوى الحالي</div></div>
+      <div class="stat-card"><div class="num">${esc(s.lastMemorization||'-')}</div><div class="lbl">آخر حفظ</div></div>
+      <div class="stat-card"><div class="num">${s.examResult ? esc(s.examResult.score) : '—'}</div><div class="lbl">علامة آخر اختبار</div></div>
+    </div>
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="font-family:var(--font-display);color:var(--green-800);margin-top:0;">بيانات الطالب</h3>
+      <table>
+        <tr><th>رقم الهوية</th><td>${esc(s.nationalId)}</td></tr>
+        <tr><th>رقم هوية الأب</th><td>${esc(s.fatherNationalId)}</td></tr>
+        <tr><th>رقم الجوال</th><td>${esc(s.phone)}</td></tr>
+        <tr><th>العمر</th><td>${esc(s.age)}</td></tr>
+        <tr><th>تاريخ الميلاد</th><td>${esc(s.birthDate)}</td></tr>
+        <tr><th>حالة الاختبار</th><td>${examTag(s.examStatus)}</td></tr>
+        ${s.examResult ? `<tr><th>نتيجة آخر اختبار</th><td>${esc(s.examResult.score)} / ${esc(s.examResult.level)} — ${esc(s.examResult.note||'بدون ملاحظات')}</td></tr>`:''}
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-display);color:var(--green-800);margin-top:0;">آخر أيام الحضور</h3>
+      ${attEntries.length ? `<table><thead><tr><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>
+        ${attEntries.map(([d,st])=>`<tr><td>${esc(d)}</td><td>${st==='present'?'<span class="tag tag-done">حاضر</span>':'<span class="tag tag-pending">غائب</span>'}</td></tr>`).join('')}
+      </tbody></table>` : `<p class="muted">لا يوجد سجل حضور بعد.</p>`}
+    </div>
+  `);
+}
+
+/* =========================================================
+   PROFILE (name, password, profile photo)
+========================================================= */
+function renderProfile(){
+  const u = currentUser;
+  setMain(`
+    <h1 class="page-title">ملفي الشخصي</h1>
+    <p class="page-sub">عدّل صورتك الشخصية واسمك وكلمة المرور</p>
+    <div class="card" style="max-width:480px;">
+      <div class="field">
+        <label>الصورة الشخصية</label>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="profile-avatar-preview" style="width:70px;height:70px;border-radius:50%;overflow:hidden;background:var(--gold-500);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;color:var(--green-900);">
+            ${u.avatar ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;">` : esc((u.name||'?').trim().charAt(0))}
+          </div>
+          <input type="file" id="profile-avatar-input" accept="image/*" onchange="handleAvatarUpload(this)">
+        </div>
+      </div>
+      <div class="field"><label>الاسم الكامل</label><input id="pf-name" value="${esc(u.name)}"></div>
+      <div class="field"><label>اسم المستخدم</label><input value="${esc(u.username)}" disabled style="background:var(--sand);"></div>
+      <div class="field"><label>كلمة مرور جديدة (اتركه فارغاً إن لم ترغب بالتغيير)</label><input type="text" id="pf-password" placeholder="كلمة مرور جديدة"></div>
+      <button class="btn btn-primary" onclick="saveProfile()">حفظ التغييرات</button>
+    </div>
+  `);
+}
+function handleAvatarUpload(input){
+  const file = input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      const size = 160;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width-minSide)/2, sy = (img.height-minSide)/2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById('profile-avatar-preview').innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+      document.getElementById('profile-avatar-preview').dataset.value = dataUrl;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+async function saveProfile(){
+  const name = document.getElementById('pf-name').value.trim();
+  if(!name){ showToast('الاسم مطلوب', true); return; }
+  const password = document.getElementById('pf-password').value;
+  const preview = document.getElementById('profile-avatar-preview');
+  const payload = { name };
+  if(password) payload.password = password;
+  if(preview && preview.dataset.value) payload.avatar = preview.dataset.value;
+  let updated;
+  try{
+    updated = await api('/users/me/profile', { method:'PUT', body: JSON.stringify(payload) });
+  }catch(e){ return; }
+  currentUser = Object.assign(currentUser, updated);
+  localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+  document.getElementById('top-user-name').textContent = currentUser.name;
+  updateTopbarAvatar();
+  document.getElementById('pf-password').value = '';
+  showToast('تم حفظ ملفك الشخصي');
+}
+
+/* =========================================================
+   PRIVATE MESSAGES (direct chat between any two users)
+========================================================= */
+let activeThreadUserId = null;
+function dmChannel(idA, idB){ return 'dm:' + [idA, idB].sort().join('_'); }
+function fmtTime(iso){
+  try{ return new Date(iso).toLocaleString('ar-EG', {hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}); }
+  catch(e){ return ''; }
+}
+async function renderMessages(){
+  setMain(loadingHtml());
+  let contacts = [];
+  try{ contacts = await api('/messages/contacts'); }catch(e){ return; }
+  DATA.users = contacts.concat([{ id: currentUser.id }]); // keep a light local cache for name lookups
+  activeThreadUserId = contacts.length ? (activeThreadUserId || contacts[0].id) : null;
+  setMain(`
+    <h1 class="page-title">الرسائل الخاصة</h1>
+    <p class="page-sub">محادثة خاصة مباشرة بينك وبين أي مستخدم آخر</p>
+    <div class="chat-layout">
+      <div class="chat-contacts" id="dm-contacts-list">
+        ${contacts.length ? contacts.map(u=>`
+          <button class="chat-contact ${u.id===activeThreadUserId?'active':''}" onclick="selectThread('${u.id}')">
+            <span class="cname">${esc(u.name)}</span>
+            <span class="crole">${roleLabel(u.role)}</span>
+          </button>
+        `).join('') : `<p class="muted" style="padding:10px;">لا يوجد مستخدمون آخرون بعد</p>`}
+      </div>
+      <div class="chat-wrap" style="flex:1;">
+        <div class="chat-messages" id="dm-messages"></div>
+        <div class="chat-input-row">
+          <input id="dm-input" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendPrivateMessage()">
+          <button class="btn btn-primary" onclick="sendPrivateMessage()">إرسال</button>
+        </div>
+      </div>
+    </div>
+  `);
+  if(activeThreadUserId){
+    refreshThread();
+    chatPollTimer = setInterval(refreshThread, 5000);
+  }
+}
+function selectThread(userId){
+  activeThreadUserId = userId;
+  renderMessages();
+}
+async function refreshThread(){
+  if(!activeThreadUserId) return;
+  const channel = dmChannel(currentUser.id, activeThreadUserId);
+  let thread = [];
+  try{ thread = await api('/messages?channel=' + encodeURIComponent(channel)); }catch(e){ return; }
+  const box = document.getElementById('dm-messages');
+  if(!box) return;
+  const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
+  box.innerHTML = thread.length ? thread.map(m=>`
+    <div class="msg ${m.senderId===currentUser.id?'mine':'theirs'}">
+      <div class="meta"><b>${esc(m.senderName)}</b> · ${esc(fmtTime(m.createdAt))}</div>
+      ${esc(m.text)}
+    </div>
+  `).join('') : `<p class="muted" style="text-align:center;">لا توجد رسائل بعد، ابدأ المحادثة</p>`;
+  if(wasAtBottom || thread.length<=1) box.scrollTop = box.scrollHeight;
+}
+async function sendPrivateMessage(){
+  if(!activeThreadUserId) return;
+  const input = document.getElementById('dm-input');
+  const text = input.value.trim();
+  if(!text) return;
+  try{
+    await api('/messages', { method:'POST', body: JSON.stringify({ recipientId: activeThreadUserId, text }) });
+  }catch(e){ return; }
+  input.value = '';
+  refreshThread();
+}
+
+/* =========================================================
+   CHAT (shared group chat across all users)
+========================================================= */
+function renderChat(){
+  setMain(`
+    <h1 class="page-title">الدردشة العامة</h1>
+    <p class="page-sub">محادثة تجمع الإدارة والمحفّظين ولجنة الاختبارات وأولياء الأمور</p>
+    <div class="chat-wrap">
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-row">
+        <input id="chat-input" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+        <button class="btn btn-primary" onclick="sendChatMessage()">إرسال</button>
+      </div>
+    </div>
+  `);
+  refreshChat();
+  chatPollTimer = setInterval(refreshChat, 5000);
+}
+async function refreshChat(){
+  let groupMsgs = [];
+  try{ groupMsgs = await api('/messages?channel=general'); }catch(e){ return; }
+  const box = document.getElementById('chat-messages');
+  if(!box) return;
+  const wasAtBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
+  box.innerHTML = groupMsgs.length ? groupMsgs.map(m=>`
+    <div class="msg ${m.senderId===currentUser.id?'mine':'theirs'}">
+      <div class="meta"><b>${esc(m.senderName)}</b> · ${roleLabel(m.senderRole)} · ${esc(fmtTime(m.createdAt))}</div>
+      ${esc(m.text)}
+    </div>
+  `).join('') : `<p class="muted" style="text-align:center;">لا توجد رسائل بعد، ابدأ المحادثة</p>`;
+  if(wasAtBottom || groupMsgs.length<=1) box.scrollTop = box.scrollHeight;
+}
+async function sendChatMessage(){
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  try{
+    await api('/messages', { method:'POST', body: JSON.stringify({ channel:'general', text }) });
+  }catch(e){ return; }
+  input.value = '';
+  refreshChat();
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+(async function init(){
+  await fetchSchoolInfo();
+  renderBranding();
+  await tryAutoLogin();
+})();
+</script>
+</body>
+</html>
